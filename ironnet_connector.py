@@ -33,7 +33,6 @@ from bs4 import BeautifulSoup, UnicodeDammit
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-
 severity_mapping = {
     "undecided": "SEVERITY_UNDECIDED",
     "benign": "SEVERITY_BENIGN",
@@ -180,7 +179,7 @@ class IronnetConnector(BaseConnector):
         # everything else is actually an error at this point
         message = (
             f"Can't process response from server. Status Code: {r.status_code} "
-            + f"Data from server: {r.text.replace('{', '{{').replace('}', '}}')}"
+            f"Data from server: {r.text.replace('{', '{{').replace('}', '}}')}"
         )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
