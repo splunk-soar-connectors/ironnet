@@ -458,51 +458,47 @@ class IronnetConnector(BaseConnector):
                     if (
                         alert["category"] not in self._alert_categories
                         and alert["sub_category"] not in self._alert_subcategories
+                        and self._alert_severity_lower
+                        <= int(alert["severity"])
+                        <= self._alert_severity_upper
                     ):
-                        if (
-                            self._alert_severity_lower
-                            <= int(alert["severity"])
-                            <= self._alert_severity_upper
-                        ):
-                            # create container
-                            container = {
-                                "name": f"{alert['category']}/{alert['sub_category']}",
-                                "kill_chain": alert["category"],
-                                "description": f"IronDefense {alert['category']}/{alert['sub_category']} alert",
-                                "source_data_identifier": alert["id"],
-                                "data": alert,
-                            }
-                            container_status, container_msg, container_id = self.save_container(
-                                container
+                        # create container
+                        container = {
+                            "name": f"{alert['category']}/{alert['sub_category']}",
+                            "kill_chain": alert["category"],
+                            "description": f"IronDefense {alert['category']}/{alert['sub_category']} alert",
+                            "source_data_identifier": alert["id"],
+                            "data": alert,
+                        }
+                        container_status, container_msg, container_id = self.save_container(
+                            container
+                        )
+                        if container_status == phantom.APP_ERROR:
+                            self.debug_print(f"Failed to store: {container_msg}")
+                            self.debug_print(f"Failed to status: {container_status}")
+                            action_result.set_status(
+                                phantom.APP_ERROR,
+                                f"Alert Notification container creation failed: {container_msg}",
                             )
-                            if container_status == phantom.APP_ERROR:
-                                self.debug_print(f"Failed to store: {container_msg}")
-                                self.debug_print(f"Failed to status: {container_status}")
-                                action_result.set_status(
-                                    phantom.APP_ERROR,
-                                    f"Alert Notification container creation failed: {container_msg}",
-                                )
-                                return container_status
+                            return container_status
 
-                            # add notification as artifact of container
-                            artifact = {
-                                "data": alert_notification,
-                                "name": f"{alert_notification['alert_action'][4:].replace('_', ' ')} ALERT NOTIFICATION",
-                                "container_id": container_id,
-                                "source_data_identifier": f"{alert['id']}-{alert['updated']}",
-                                "start_time": alert["updated"],
-                            }
-                            artifact_status, artifact_msg, artifact_id = self.save_artifact(
-                                artifact
+                        # add notification as artifact of container
+                        artifact = {
+                            "data": alert_notification,
+                            "name": f"{alert_notification['alert_action'][4:].replace('_', ' ')} ALERT NOTIFICATION",
+                            "container_id": container_id,
+                            "source_data_identifier": f"{alert['id']}-{alert['updated']}",
+                            "start_time": alert["updated"],
+                        }
+                        artifact_status, artifact_msg, artifact_id = self.save_artifact(artifact)
+                        if artifact_status == phantom.APP_ERROR:
+                            self.debug_print(f"Failed to store: {artifact_msg}")
+                            self.debug_print(f"Failed with status: {artifact_status}")
+                            action_result.set_status(
+                                phantom.APP_ERROR,
+                                f"Alert Notification artifact creation failed: {artifact_msg}",
                             )
-                            if artifact_status == phantom.APP_ERROR:
-                                self.debug_print(f"Failed to store: {artifact_msg}")
-                                self.debug_print(f"Failed with status: {artifact_status}")
-                                action_result.set_status(
-                                    phantom.APP_ERROR,
-                                    f"Alert Notification artifact creation failed: {artifact_msg}",
-                                )
-                                return artifact_status
+                            return artifact_status
 
             self.save_progress("Filtering alert notifications was successful")
             return action_result.set_status(phantom.APP_SUCCESS)
