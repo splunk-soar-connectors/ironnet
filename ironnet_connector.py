@@ -41,9 +41,17 @@ severity_mapping = {
     "malicious": "SEVERITY_MALICIOUS",
 }
 
-expectation_mapping = {"expected": "EXP_EXPECTED", "unexpected": "EXP_UNEXPECTED", "unknown": "EXP_UNKNOWN"}
+expectation_mapping = {
+    "expected": "EXP_EXPECTED",
+    "unexpected": "EXP_UNEXPECTED",
+    "unknown": "EXP_UNKNOWN",
+}
 
-status_mapping = {"awaiting review": "STATUS_AWAITING_REVIEW", "under review": "STATUS_UNDER_REVIEW", "closed": "STATUS_CLOSED"}
+status_mapping = {
+    "awaiting review": "STATUS_AWAITING_REVIEW",
+    "under review": "STATUS_UNDER_REVIEW",
+    "closed": "STATUS_CLOSED",
+}
 
 # Phantom ts format
 phantom_ts = re.compile("^(\\d+-\\d+-\\d+) (\\d+:\\d+\\d+:\\d+\\.\\d+\\+\\d+)$")
@@ -96,7 +104,12 @@ class IronnetConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -122,7 +135,12 @@ class IronnetConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
@@ -175,10 +193,14 @@ class IronnetConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), None)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), None
+            )
 
         # Create a URL to connect to
-        url = UnicodeDammit(self._base_url).unicode_markup.encode("utf-8") + endpoint.encode("utf-8")
+        url = UnicodeDammit(self._base_url).unicode_markup.encode("utf-8") + endpoint.encode(
+            "utf-8"
+        )
 
         self.save_progress(f"Issuing {method} request on {url} w/ content: {data}")
         try:
@@ -199,9 +221,16 @@ class IronnetConnector(BaseConnector):
                     except:
                         error_msg = "Unknown error occurred. Please check the asset configuration parameters."
             else:
-                error_msg = "Unknown error occurred. Please check the asset configuration parameters."
+                error_msg = (
+                    "Unknown error occurred. Please check the asset configuration parameters."
+                )
             self.save_progress(f"Error while issuing REST call - {error_msg}")
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {error_msg}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {error_msg}"
+                ),
+                None,
+            )
 
         return self._process_response(r, action_result)
 
@@ -214,10 +243,16 @@ class IronnetConnector(BaseConnector):
         ret_val, response = self._make_post("/Login", action_result, data=None, headers=None)
 
         if phantom.is_success(ret_val):
-            return action_result.set_status(phantom.APP_SUCCESS, "Test Connectivity to IronAPI Passed")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "Test Connectivity to IronAPI Passed"
+            )
         else:
-            self.save_progress(f"Error occurred in Test Connectivity: {action_result.get_message()}")
-            return action_result.set_status(phantom.APP_ERROR, "Test Connectivity to IronAPI Failed")
+            self.save_progress(
+                f"Error occurred in Test Connectivity: {action_result.get_message()}"
+            )
+            return action_result.set_status(
+                phantom.APP_ERROR, "Test Connectivity to IronAPI Failed"
+            )
 
     def _handle_irondefense_rate_alert(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -247,7 +282,9 @@ class IronnetConnector(BaseConnector):
             return action_result.set_status(phantom.APP_SUCCESS, "Alert rating was successful")
         else:
             self.debug_print(f"Alert rating failed. Error: {action_result.get_message()}")
-            return action_result.set_status(phantom.APP_ERROR, f"Alert rating failed. Error: {action_result.get_message()}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Alert rating failed. Error: {action_result.get_message()}"
+            )
 
     def _handle_irondefense_set_alert_status(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -266,17 +303,24 @@ class IronnetConnector(BaseConnector):
         }
 
         # make rest call
-        ret_val, response = self._make_post("/SetAlertStatus", action_result, data=request, headers=None)
+        ret_val, response = self._make_post(
+            "/SetAlertStatus", action_result, data=request, headers=None
+        )
 
         # Add the response into the data section
         action_result.add_data(response)
 
         if phantom.is_success(ret_val):
             self.debug_print("Setting alert staus was successful")
-            return action_result.set_status(phantom.APP_SUCCESS, "Setting alert status was successful")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "Setting alert status was successful"
+            )
         else:
             self.debug_print(f"Setting alert status failed. Error: {action_result.get_message()}")
-            return action_result.set_status(phantom.APP_ERROR, f"Setting alert status failed. Error: {action_result.get_message()}")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                f"Setting alert status failed. Error: {action_result.get_message()}",
+            )
 
     def _handle_irondefense_comment_on_alert(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -294,17 +338,23 @@ class IronnetConnector(BaseConnector):
         }
 
         # make rest call
-        ret_val, response = self._make_post("/CommentOnAlert", action_result, data=request, headers=None)
+        ret_val, response = self._make_post(
+            "/CommentOnAlert", action_result, data=request, headers=None
+        )
 
         # Add the response into the data section
         action_result.add_data(response)
 
         if phantom.is_success(ret_val):
             self.debug_print("Adding comment to alert was successful")
-            return action_result.set_status(phantom.APP_SUCCESS, "Adding comment to alert was successful")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "Adding comment to alert was successful"
+            )
         else:
             self.debug_print(f"Adding comment failed. Error: {action_result.get_message()}")
-            return action_result.set_status(phantom.APP_ERROR, f"Adding comment failed. Error: {action_result.get_message()}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Adding comment failed. Error: {action_result.get_message()}"
+            )
 
     def _handle_irondefense_report_observed_bad_activity(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -321,24 +371,33 @@ class IronnetConnector(BaseConnector):
             "domain": param.get("domain", ""),
             "ip": param.get("ip", ""),
             "activity_start_time": fix_timestamp(param["activity_start_time"]),
-            "activity_end_time": fix_timestamp(param.get("activity_end_time", param["activity_start_time"])),
+            "activity_end_time": fix_timestamp(
+                param.get("activity_end_time", param["activity_start_time"])
+            ),
         }
 
         self.save_progress(f"Request: {request}")
 
         # make rest call
-        ret_val, response = self._make_post("/ReportObservedBadActivity", action_result, data=request, headers=None)
+        ret_val, response = self._make_post(
+            "/ReportObservedBadActivity", action_result, data=request, headers=None
+        )
 
         # Add the response into the data section
         action_result.add_data(response)
 
         if phantom.is_success(ret_val):
             self.debug_print("Reporting bad activity to IronDefense was successful")
-            return action_result.set_status(phantom.APP_SUCCESS, "Reporting bad activity to IronDefense was successful")
-        else:
-            self.debug_print(f"Reporting bad activity to IronDefense failed. Error: {action_result.get_message()}")
             return action_result.set_status(
-                phantom.APP_ERROR, f"Reporting bad activity to IronDefense failed. Error: {action_result.get_message()}"
+                phantom.APP_SUCCESS, "Reporting bad activity to IronDefense was successful"
+            )
+        else:
+            self.debug_print(
+                f"Reporting bad activity to IronDefense failed. Error: {action_result.get_message()}"
+            )
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                f"Reporting bad activity to IronDefense failed. Error: {action_result.get_message()}",
             )
 
     def _handle_irondefense_get_alert_irondome_info(self, param):
@@ -353,17 +412,26 @@ class IronnetConnector(BaseConnector):
         request = {"alert_id": param["alert_id"]}
 
         # make rest call
-        ret_val, response = self._make_post("/GetAlertIronDomeInformation", action_result, data=request, headers=None)
+        ret_val, response = self._make_post(
+            "/GetAlertIronDomeInformation", action_result, data=request, headers=None
+        )
 
         # Add the response into the data section
         action_result.add_data(response)
 
         if phantom.is_success(ret_val):
             self.debug_print("Retrieving IronDome alert info was successful")
-            return action_result.set_status(phantom.APP_SUCCESS, "Retrieving IronDome alert info was successful")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "Retrieving IronDome alert info was successful"
+            )
         else:
-            self.debug_print(f"Retrieving IronDome alert info failed. Error: {action_result.get_message()}")
-            return action_result.set_status(phantom.APP_ERROR, f"Retrieving IronDome alert info failed. Error: {action_result.get_message()}")
+            self.debug_print(
+                f"Retrieving IronDome alert info failed. Error: {action_result.get_message()}"
+            )
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                f"Retrieving IronDome alert info failed. Error: {action_result.get_message()}",
+            )
 
     def _handle_irondefense_get_alert_notifications(self):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -374,15 +442,29 @@ class IronnetConnector(BaseConnector):
         request = {"limit": self._alert_limit}
 
         # make rest call
-        ret_val, response = self._make_post("/GetAlertNotifications", action_result, data=request, headers=None)
+        ret_val, response = self._make_post(
+            "/GetAlertNotifications", action_result, data=request, headers=None
+        )
         if phantom.is_success(ret_val):
-            self.save_progress(f"Fetching alert notifications was successful, , got {len(response['alert_notifications'])} notifications")
+            self.save_progress(
+                f"Fetching alert notifications was successful, , got {len(response['alert_notifications'])} notifications"
+            )
             # Filter the response
             for alert_notification in response["alert_notifications"]:
-                if alert_notification["alert_action"] in self._alert_notification_actions and alert_notification["alert"]:
+                if (
+                    alert_notification["alert_action"] in self._alert_notification_actions
+                    and alert_notification["alert"]
+                ):
                     alert = alert_notification["alert"]
-                    if alert["category"] not in self._alert_categories and alert["sub_category"] not in self._alert_subcategories:
-                        if self._alert_severity_lower <= int(alert["severity"]) <= self._alert_severity_upper:
+                    if (
+                        alert["category"] not in self._alert_categories
+                        and alert["sub_category"] not in self._alert_subcategories
+                    ):
+                        if (
+                            self._alert_severity_lower
+                            <= int(alert["severity"])
+                            <= self._alert_severity_upper
+                        ):
                             # create container
                             container = {
                                 "name": f"{alert['category']}/{alert['sub_category']}",
@@ -391,11 +473,16 @@ class IronnetConnector(BaseConnector):
                                 "source_data_identifier": alert["id"],
                                 "data": alert,
                             }
-                            container_status, container_msg, container_id = self.save_container(container)
+                            container_status, container_msg, container_id = self.save_container(
+                                container
+                            )
                             if container_status == phantom.APP_ERROR:
                                 self.debug_print(f"Failed to store: {container_msg}")
                                 self.debug_print(f"Failed to status: {container_status}")
-                                action_result.set_status(phantom.APP_ERROR, f"Alert Notification container creation failed: {container_msg}")
+                                action_result.set_status(
+                                    phantom.APP_ERROR,
+                                    f"Alert Notification container creation failed: {container_msg}",
+                                )
                                 return container_status
 
                             # add notification as artifact of container
@@ -406,11 +493,16 @@ class IronnetConnector(BaseConnector):
                                 "source_data_identifier": f"{alert['id']}-{alert['updated']}",
                                 "start_time": alert["updated"],
                             }
-                            artifact_status, artifact_msg, artifact_id = self.save_artifact(artifact)
+                            artifact_status, artifact_msg, artifact_id = self.save_artifact(
+                                artifact
+                            )
                             if artifact_status == phantom.APP_ERROR:
                                 self.debug_print(f"Failed to store: {artifact_msg}")
                                 self.debug_print(f"Failed with status: {artifact_status}")
-                                action_result.set_status(phantom.APP_ERROR, f"Alert Notification artifact creation failed: {artifact_msg}")
+                                action_result.set_status(
+                                    phantom.APP_ERROR,
+                                    f"Alert Notification artifact creation failed: {artifact_msg}",
+                                )
                                 return artifact_status
 
             self.save_progress("Filtering alert notifications was successful")
@@ -429,9 +521,13 @@ class IronnetConnector(BaseConnector):
         request = {"limit": self._dome_limit}
 
         # make rest call
-        ret_val, response = self._make_post("/GetDomeNotifications", action_result, data=request, headers=None)
+        ret_val, response = self._make_post(
+            "/GetDomeNotifications", action_result, data=request, headers=None
+        )
         if phantom.is_success(ret_val):
-            self.save_progress(f"Fetching dome notifications was successful, got {len(response['dome_notifications'])} notifications")
+            self.save_progress(
+                f"Fetching dome notifications was successful, got {len(response['dome_notifications'])} notifications"
+            )
             # Filter the response
             for dome_notification in response["dome_notifications"]:
                 if dome_notification["category"] not in self._dome_categories:
@@ -442,11 +538,16 @@ class IronnetConnector(BaseConnector):
                             "source_data_identifier": alert_id,
                             "description": "Alert container with Dome notifications",
                         }
-                        container_status, container_msg, container_id = self.save_container(container)
+                        container_status, container_msg, container_id = self.save_container(
+                            container
+                        )
                         if container_status == phantom.APP_ERROR:
                             self.debug_print(f"Failed to store: {container_msg}")
                             self.debug_print(f"Failed to status: {container_status}")
-                            action_result.set_status(phantom.APP_ERROR, f"Dome Notification container creation failed: {container_msg}")
+                            action_result.set_status(
+                                phantom.APP_ERROR,
+                                f"Dome Notification container creation failed: {container_msg}",
+                            )
                             return container_status
 
                         # add notification as artifact of container
@@ -461,7 +562,10 @@ class IronnetConnector(BaseConnector):
                         if artifact_status == phantom.APP_ERROR:
                             self.debug_print(f"Failed to store: {artifact_msg}")
                             self.debug_print(f"Failed with status: {artifact_status}")
-                            action_result.set_status(phantom.APP_ERROR, f"Dome Notification artifact creation failed: {artifact_msg}")
+                            action_result.set_status(
+                                phantom.APP_ERROR,
+                                f"Dome Notification artifact creation failed: {artifact_msg}",
+                            )
                             return artifact_status
 
             self.save_progress("Filtering dome notifications was successful")
@@ -480,26 +584,45 @@ class IronnetConnector(BaseConnector):
         request = {"limit": self._event_limit}
 
         # make rest call
-        ret_val, response = self._make_post("/GetEventNotifications", action_result, data=request, headers=None)
+        ret_val, response = self._make_post(
+            "/GetEventNotifications", action_result, data=request, headers=None
+        )
         if phantom.is_success(ret_val):
-            self.save_progress(f"Fetching event notifications was successful, got {len(response['event_notifications'])} notifications")
+            self.save_progress(
+                f"Fetching event notifications was successful, got {len(response['event_notifications'])} notifications"
+            )
             # Filter the response
             for event_notification in response["event_notifications"]:
-                if event_notification["event_action"] in self._event_notification_actions and event_notification["event"]:
+                if (
+                    event_notification["event_action"] in self._event_notification_actions
+                    and event_notification["event"]
+                ):
                     event = event_notification["event"]
-                    if event["category"] not in self._event_categories and event["sub_category"] not in self._event_subcategories:
-                        if self._event_severity_lower <= int(event["severity"]) <= self._event_severity_upper:
+                    if (
+                        event["category"] not in self._event_categories
+                        and event["sub_category"] not in self._event_subcategories
+                    ):
+                        if (
+                            self._event_severity_lower
+                            <= int(event["severity"])
+                            <= self._event_severity_upper
+                        ):
                             if self._store_event_notifs_in_alert_containers:
                                 # store in alert container
                                 container = {
                                     "name": f"{event['category']}/{event['sub_category']}",
                                     "source_data_identifier": event["alert_id"],
                                 }
-                                container_status, container_msg, container_id = self.save_container(container)
+                                container_status, container_msg, container_id = self.save_container(
+                                    container
+                                )
                                 if container_status == phantom.APP_ERROR:
                                     self.debug_print(f"Failed to store: {container_msg}")
                                     self.debug_print(f"Failed with status: {container_status}")
-                                    action_result.set_status(phantom.APP_ERROR, f"Event Notification container creation failed: {container_msg}")
+                                    action_result.set_status(
+                                        phantom.APP_ERROR,
+                                        f"Event Notification container creation failed: {container_msg}",
+                                    )
                                     return container_status
 
                                 # add notification as artifact of container
@@ -519,11 +642,16 @@ class IronnetConnector(BaseConnector):
                                     "source_data_identifier": event["id"],
                                     "data": event,
                                 }
-                                container_status, container_msg, container_id = self.save_container(container)
+                                container_status, container_msg, container_id = self.save_container(
+                                    container
+                                )
                                 if container_status == phantom.APP_ERROR:
                                     self.debug_print(f"Failed to store: {container_msg}")
                                     self.debug_print(f"Failed with status: {container_status}")
-                                    action_result.set_status(phantom.APP_ERROR, f"Event Notification container creation failed: {container_msg}")
+                                    action_result.set_status(
+                                        phantom.APP_ERROR,
+                                        f"Event Notification container creation failed: {container_msg}",
+                                    )
                                     return container_status
 
                                 # add notification as artifact of container
@@ -534,11 +662,16 @@ class IronnetConnector(BaseConnector):
                                     "source_data_identifier": f"{event['id']}-{event['updated']}",
                                     "start_time": event["updated"],
                                 }
-                            artifact_status, artifact_msg, artifact_id = self.save_artifact(artifact)
+                            artifact_status, artifact_msg, artifact_id = self.save_artifact(
+                                artifact
+                            )
                             if artifact_status == phantom.APP_ERROR:
                                 self.debug_print(f"Failed to store: {artifact_msg}")
                                 self.debug_print(f"Failed with status: {artifact_status}")
-                                action_result.set_status(phantom.APP_ERROR, f"Event Notification artifact creation failed: {artifact_msg}")
+                                action_result.set_status(
+                                    phantom.APP_ERROR,
+                                    f"Event Notification artifact creation failed: {artifact_msg}",
+                                )
                                 return artifact_status
 
             self.save_progress("Filtering event notifications was successful")
@@ -561,11 +694,18 @@ class IronnetConnector(BaseConnector):
         if "alert_id" in param and param["alert_id"].strip() != "":
             request["alert_id"] = param["alert_id"].strip().split(",")
         if "category" in param and param["category"].strip() != "":
-            request["category"] = [str(cat).strip().replace(" ", "_").upper() for cat in param["category"].split(",")]
+            request["category"] = [
+                str(cat).strip().replace(" ", "_").upper() for cat in param["category"].split(",")
+            ]
         if "sub_category" in param and param["sub_category"].strip() != "":
-            request["sub_category"] = [str(cat).strip().replace(" ", "_").upper() for cat in param["sub_category"].split(",")]
+            request["sub_category"] = [
+                str(cat).strip().replace(" ", "_").upper()
+                for cat in param["sub_category"].split(",")
+            ]
         if "status" in param and param["status"].strip() != "":
-            request["status"] = [status_mapping[status.strip().lower()] for status in param["status"].split(",")]
+            request["status"] = [
+                status_mapping[status.strip().lower()] for status in param["status"].split(",")
+            ]
         min_sev = param.get("min_severity", 0)
         max_sev = param.get("max_severity", 1000)
         request["severity"] = {"lower_bound": min_sev, "upper_bound": max_sev}
@@ -581,7 +721,9 @@ class IronnetConnector(BaseConnector):
             return action_result.set_status(phantom.APP_SUCCESS, "Retrieving alerts was successful")
         else:
             self.debug_print(f"Retrieving alerts failed. Error: {action_result.get_message()}")
-            return action_result.set_status(phantom.APP_ERROR, f"Retrieving alerts failed. Error: {action_result.get_message()}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Retrieving alerts failed. Error: {action_result.get_message()}"
+            )
 
     def _handle_irondefense_get_events(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -602,7 +744,9 @@ class IronnetConnector(BaseConnector):
             return action_result.set_status(phantom.APP_SUCCESS, "Retrieving events was successful")
         else:
             self.debug_print(f"Retrieving events failed. Error: {action_result.get_message()}")
-            return action_result.set_status(phantom.APP_ERROR, f"Retrieving events failed. Error: {action_result.get_message()}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Retrieving events failed. Error: {action_result.get_message()}"
+            )
 
     def _handle_irondefense_get_event(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -623,7 +767,9 @@ class IronnetConnector(BaseConnector):
             return action_result.set_status(phantom.APP_SUCCESS, "Retrieving event was successful")
         else:
             self.debug_print(f"Retrieving event failed. Error: {action_result.get_message()}")
-            return action_result.set_status(phantom.APP_ERROR, f"Retrieving event failed. Error: {action_result.get_message()}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Retrieving event failed. Error: {action_result.get_message()}"
+            )
 
     def _handle_on_poll(self, param):
         alert_ret_val = phantom.APP_SUCCESS
@@ -695,19 +841,27 @@ class IronnetConnector(BaseConnector):
             alert_acts = config.get("alert_notification_actions")
             if alert_acts:
                 self._alert_notification_actions = [
-                    "ANA_" + str(act).strip().replace(" ", "_").upper() for act in alert_acts.split(",") if act.strip()
+                    "ANA_" + str(act).strip().replace(" ", "_").upper()
+                    for act in alert_acts.split(",")
+                    if act.strip()
                 ]
             else:
                 self._alert_notification_actions = ["ANA_ALERT_CREATED"]
             alert_cats = config.get("alert_categories")
             if alert_cats:
-                self._alert_categories = [str(cat).strip().replace(" ", "_").upper() for cat in alert_cats.split(",") if cat.strip()]
+                self._alert_categories = [
+                    str(cat).strip().replace(" ", "_").upper()
+                    for cat in alert_cats.split(",")
+                    if cat.strip()
+                ]
             else:
                 self._alert_categories = []
             alert_subcats = config.get("alert_subcategories")
             if alert_subcats:
                 self._alert_subcategories = [
-                    str(subcat).strip().replace(" ", "_").upper() for subcat in alert_subcats.split(",") if subcat.strip()
+                    str(subcat).strip().replace(" ", "_").upper()
+                    for subcat in alert_subcats.split(",")
+                    if subcat.strip()
                 ]
             else:
                 self._alert_subcategories = []
@@ -726,7 +880,11 @@ class IronnetConnector(BaseConnector):
         if self._enable_dome_notifications:
             dome_cats = config.get("dome_categories")
             if dome_cats:
-                self._dome_categories = [f"DNC_{str(cat).strip().replace(' ', '_').upper()}" for cat in dome_cats.split(",") if cat.strip()]
+                self._dome_categories = [
+                    f"DNC_{str(cat).strip().replace(' ', '_').upper()}"
+                    for cat in dome_cats.split(",")
+                    if cat.strip()
+                ]
             else:
                 self._dome_categories = []
             self._dome_limit = int(config.get("dome_limit"))
@@ -737,19 +895,27 @@ class IronnetConnector(BaseConnector):
             event_acts = config.get("event_notification_actions")
             if event_acts:
                 self._event_notification_actions = [
-                    "ENA_" + str(act).strip().replace(" ", "_").upper() for act in event_acts.split(",") if act.strip()
+                    "ENA_" + str(act).strip().replace(" ", "_").upper()
+                    for act in event_acts.split(",")
+                    if act.strip()
                 ]
             else:
                 self._event_notification_actions = ["ENA_EVENT_CREATED"]
             event_cats = config.get("event_categories")
             if event_cats:
-                self._event_categories = [str(cat).strip().replace(" ", "_").upper() for cat in event_cats.split(",") if cat.strip()]
+                self._event_categories = [
+                    str(cat).strip().replace(" ", "_").upper()
+                    for cat in event_cats.split(",")
+                    if cat.strip()
+                ]
             else:
                 self._event_categories = []
             event_subcats = config.get("event_subcategories")
             if event_subcats:
                 self._event_subcategories = [
-                    str(subcat).strip().replace(" ", "_").upper() for subcat in event_subcats.split(",") if subcat.strip()
+                    str(subcat).strip().replace(" ", "_").upper()
+                    for subcat in event_subcats.split(",")
+                    if subcat.strip()
                 ]
             else:
                 self._event_subcategories = []
@@ -762,7 +928,9 @@ class IronnetConnector(BaseConnector):
                 )
                 return phantom.APP_ERROR
             self._event_limit = int(config.get("event_limit"))
-            self._store_event_notifs_in_alert_containers = config.get("store_event_notifs_in_alert_containers")
+            self._store_event_notifs_in_alert_containers = config.get(
+                "store_event_notifs_in_alert_containers"
+            )
 
         return phantom.APP_SUCCESS
 
