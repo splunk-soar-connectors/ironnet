@@ -1,10 +1,10 @@
 # IronNet
 
-Publisher: IronNet \
-Connector Version: 2.1.1 \
-Product Vendor: IronNet \
-Product Name: IronDefense \
-Minimum Product Version: 5.3.0
+Publisher: IronNet <br>
+Connector Version: 2.1.1 <br>
+Product Vendor: IronNet <br>
+Product Name: IronDefense <br>
+Minimum Product Version: 7.0.0
 
 This app provides generic actions for interacting with IronDefense
 
@@ -39,22 +39,22 @@ VARIABLE | REQUIRED | TYPE | DESCRIPTION
 
 ### Supported Actions
 
-[test connectivity](#action-test-connectivity) - Validate the asset configuration for connectivity using supplied configuration \
-[rate alert](#action-rate-alert) - Provides a rating for an Alert within IronDefense \
-[set alert status](#action-set-alert-status) - Sets the status of an Alert within IronDefense \
-[comment on alert](#action-comment-on-alert) - Adds a comment to an Alert within IronDefense \
-[report bad activity](#action-report-bad-activity) - Reports observed bad activity to IronDefense \
-[get community info](#action-get-community-info) - Gets community information related to an IronDefense alert \
-[get events](#action-get-events) - Retrieves IronDefense Events for a given Alert ID \
-[on poll](#action-on-poll) - Ingests Configured Notifications from IronDefense \
-[get alerts](#action-get-alerts) - Retrieves Alerts within IronDefense \
+[test connectivity](#action-test-connectivity) - Validate the asset configuration for connectivity using supplied configuration <br>
+[rate alert](#action-rate-alert) - Provides a rating for an Alert within IronDefense <br>
+[set alert status](#action-set-alert-status) - Sets the status of an Alert within IronDefense <br>
+[comment on alert](#action-comment-on-alert) - Adds a comment to an Alert within IronDefense <br>
+[report bad activity](#action-report-bad-activity) - Reports observed bad activity to IronDefense <br>
+[get community info](#action-get-community-info) - Gets community information related to an IronDefense alert <br>
+[get events](#action-get-events) - Retrieves IronDefense Events for a given Alert ID <br>
+[on poll](#action-on-poll) - Ingests Configured Notifications from IronDefense <br>
+[get alerts](#action-get-alerts) - Retrieves Alerts within IronDefense <br>
 [get event](#action-get-event) - Retrieves IronDefense Event for a given Event ID
 
 ## action: 'test connectivity'
 
 Validate the asset configuration for connectivity using supplied configuration
 
-Type: **test** \
+Type: **test** <br>
 Read only: **True**
 
 #### Action Parameters
@@ -69,7 +69,7 @@ No Output
 
 Provides a rating for an Alert within IronDefense
 
-Type: **generic** \
+Type: **generic** <br>
 Read only: **False**
 
 #### Action Parameters
@@ -102,7 +102,7 @@ summary.total_objects_successful | numeric | | |
 
 Sets the status of an Alert within IronDefense
 
-Type: **generic** \
+Type: **generic** <br>
 Read only: **False**
 
 #### Action Parameters
@@ -133,7 +133,7 @@ summary.total_objects_successful | numeric | | |
 
 Adds a comment to an Alert within IronDefense
 
-Type: **generic** \
+Type: **generic** <br>
 Read only: **False**
 
 #### Action Parameters
@@ -162,7 +162,7 @@ summary.total_objects_successful | numeric | | |
 
 Reports observed bad activity to IronDefense
 
-Type: **generic** \
+Type: **generic** <br>
 Read only: **False**
 
 #### Action Parameters
@@ -197,7 +197,7 @@ summary.total_objects_successful | numeric | | |
 
 Gets community information related to an IronDefense alert
 
-Type: **generic** \
+Type: **generic** <br>
 Read only: **False**
 
 #### Action Parameters
@@ -269,7 +269,7 @@ action_result.data.\*.correlation_participation.\*.dome_tag | string | | example
 
 Retrieves IronDefense Events for a given Alert ID
 
-Type: **generic** \
+Type: **generic** <br>
 Read only: **False**
 
 #### Action Parameters
@@ -327,7 +327,7 @@ action_result.data.\*.constraint.offset | numeric | | 0 |
 
 Ingests Configured Notifications from IronDefense
 
-Type: **ingest** \
+Type: **ingest** <br>
 Read only: **True**
 
 #### Action Parameters
@@ -347,7 +347,7 @@ action_result.message | string | | |
 
 Retrieves Alerts within IronDefense
 
-Type: **generic** \
+Type: **generic** <br>
 Read only: **False**
 
 #### Action Parameters
@@ -400,7 +400,7 @@ action_result.data.\*.constraint.offset | numeric | | 0 |
 
 Retrieves IronDefense Event for a given Event ID
 
-Type: **generic** \
+Type: **generic** <br>
 Read only: **False**
 
 #### Action Parameters
@@ -466,7 +466,7 @@ ______________________________________________________________________
 
 Auto-generated Splunk SOAR Connector documentation.
 
-Copyright 2025 Splunk Inc.
+Copyright 2026 Splunk Inc.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
