@@ -1,7 +1,7 @@
 # IronNet
 
 Publisher: IronNet <br>
-Connector Version: 2.1.1 <br>
+Connector Version: 2.2.0 <br>
 Product Vendor: IronNet <br>
 Product Name: IronDefense <br>
 Minimum Product Version: 7.0.0
