@@ -120,7 +120,7 @@ class IronnetConnector(BaseConnector):
             split_lines = error_text.split("\n")
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = "\n".join(split_lines)
-        except:
+        except BaseException:
             error_text = "Cannot parse error details"
 
         message = f"Status Code: {status_code}. Data from server:\n{error_text}\n"
@@ -217,7 +217,7 @@ class IronnetConnector(BaseConnector):
                 else:
                     try:
                         error_msg = str(e.message)
-                    except:
+                    except BaseException:
                         error_msg = "Unknown error occurred. Please check the asset configuration parameters."
             else:
                 error_msg = (
